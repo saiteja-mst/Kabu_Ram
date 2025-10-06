@@ -726,8 +726,19 @@
           showScreen(waitingRoom);
           hideLoading();
         } catch (error) {
+          console.error("Create game error:", error);
           hideLoading();
-          showModal("Error", "Failed to create game. Please try again.");
+          let errorMessage = "Failed to create game. ";
+          if (error.code === 'permission-denied') {
+            errorMessage += "Permission denied. Please check Firebase security rules.";
+          } else if (error.code === 'unavailable') {
+            errorMessage += "Network error. Please check your connection.";
+          } else if (error.message) {
+            errorMessage += error.message;
+          } else {
+            errorMessage += "Please try again.";
+          }
+          showModal("Error", errorMessage);
         }
       };
 
@@ -773,7 +784,9 @@
               return;
             }
             if (gameData.players.some((p) => p.id === userId)) {
-              // Player is rejoining
+              subscribeToGame(gameIdToJoin);
+              showScreen(waitingRoom);
+              hideLoading();
             } else {
               const newPlayer = {
                 id: userId,
@@ -784,18 +797,30 @@
               await updateDoc(gameRef, {
                 players: arrayUnion(newPlayer),
                 playerIds: arrayUnion(userId),
+                log: arrayUnion(`${playerName} joined the game.`)
               });
+              subscribeToGame(gameIdToJoin);
+              showScreen(waitingRoom);
+              hideLoading();
             }
-            subscribeToGame(gameIdToJoin);
-            showScreen(waitingRoom);
-            hideLoading();
           } else {
             hideLoading();
             showModal("Error", "Game not found. Please check the ID.");
           }
         } catch (error) {
+          console.error("Join game error:", error);
           hideLoading();
-          showModal("Error", "Failed to join game. Please try again.");
+          let errorMessage = "Failed to join game. ";
+          if (error.code === 'permission-denied') {
+            errorMessage += "Permission denied. Please check Firebase security rules.";
+          } else if (error.code === 'unavailable') {
+            errorMessage += "Network error. Please check your connection.";
+          } else if (error.message) {
+            errorMessage += error.message;
+          } else {
+            errorMessage += "Please try again.";
+          }
+          showModal("Error", errorMessage);
         }
       };
 
