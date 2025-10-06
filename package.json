@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "A real-time multiplayer card game built with Firebase",
   "main": "index.html",
+  "type": "module",
   "scripts": {
-    "dev": "python -m http.server 8000",
+    "dev": "vite",
     "build": "echo 'No build step required for static HTML'",
+    "preview": "vite preview",
     "deploy": "netlify deploy --prod"
   },
   "keywords": [
@@ -17,7 +19,9 @@
   ],
   "author": "Your Name",
   "license": "MIT",
-  "devDependencies": {},
+  "devDependencies": {
+    "vite": "^5.0.0"
+  },
   "dependencies": {},
   "engines": {
     "node": ">=18.0.0"
